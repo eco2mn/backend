@@ -1,0 +1,17 @@
+include:
+  - component: $CI_SERVER_HOST/iotaws/devops/ci-component/kaniko/kaniko@1
+  - component: $CI_SERVER_HOST/iotaws/devops/ci-component/update-manifest/update-manifest@1
+    inputs:
+      MANIFEST_REPO_URL: "gitlab.com/iotaws/devops/k8s/argocd-applications/edgedata-monitoring/backend.git"
+      REPO_PATH: "backend"
+      BRANCH: main
+      BUILDEDIMG: $BUILDEDIMG
+
+update-manifest:
+  needs:
+    - kaniko
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "test"'
+    - if: "$CI_COMMIT_TAG"
+      variables:
+        BRANCH: main
